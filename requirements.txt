@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+prophet
+yfinance
+langchain
+langchain-openai
+langchain-community
+openai
+mlflow
+streamlit
+plotly
+pandas
+requests
+beautifulsoup4
+python-dotenv
