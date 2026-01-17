@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smartinvest-frontend
+  labels:
+    app: smartinvest
+    component: frontend
+spec:
+  replicas: 1  # Initial replicas, HPA will manage this
+  selector:
+    matchLabels:
+      app: smartinvest-frontend
+  template:
+    metadata:
+      labels:
+        app: smartinvest-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: smartinvest-web:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8501
+          name: http
+        
+        # Resource requests and limits for HPA
+        resources:
+          requests:
+            cpu: 100m      # 0.1 CPU cores
+            memory: 256Mi   # 256 MB
+          limits:
+            cpu: 500m       # 0.5 CPU cores max
+            memory: 1Gi     # 1 GB max
+        
+        # Environment variables
+        env:
+        - name: API_URL
+          valueFrom:
+            configMapKeyRef:
+              name: smartinvest-config
+              key: API_URL
+        
+        # Readiness probe
+        readinessProbe:
+          httpGet:
+            path: /_stcore/health
+            port: 8501
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        
+        # Liveness probe
+        livenessProbe:
+          httpGet:
+            path: /_stcore/health
+            port: 8501
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        
+        # Startup probe
+        startupProbe:
+          httpGet:
+            path: /_stcore/health
+            port: 8501
+          initialDelaySeconds: 0
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 15  # 2.5 minutes max startup
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+  labels:
+    app: smartinvest
+    component: frontend
+spec:
+  type: LoadBalancer  # External access
+  selector:
+    app: smartinvest-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8501
+      name: http

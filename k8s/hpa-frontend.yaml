@@ -1,0 +1,40 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: frontend-hpa
+  labels:
+    app: smartinvest
+    component: frontend
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: smartinvest-frontend
+  minReplicas: 1    # Minimum 1 pod
+  maxReplicas: 5    # Maximum 5 pods under heavy load
+  
+  metrics:
+  # CPU-based scaling
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 60  # Scale up if CPU > 60%
+  
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+      - type: Percent
+        value: 100                    # Double the pods
+        periodSeconds: 15             # Every 15 seconds
+      selectPolicy: Max
+    
+    scaleDown:
+      stabilizationWindowSeconds: 300  # Wait 5 minutes
+      policies:
+      - type: Pods
+        value: 1                       # Remove 1 pod at a time
+        periodSeconds: 60
+      selectPolicy: Min

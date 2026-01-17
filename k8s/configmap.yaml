@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smartinvest-config
+data:
+  API_URL: "http://backend-service:8000"
+  MODEL_MAX_AGE_DAYS: "7"
+  MODEL_AUTO_TRAIN: "true"
+  MODEL_HISTORY_DAYS: "365"

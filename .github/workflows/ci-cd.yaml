@@ -1,0 +1,48 @@
+name: SmartInvest CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python 3.9
+      uses: actions/setup-python@v4
+      with:
+        python-version: "3.9"
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        pip install pytest
+
+    - name: Run Tests (Basic Connectivity)
+      # In a real scenario, add pytests. For now, we check if imports work.
+      run: |
+        python -c "import backend.app; print('Backend imports OK')"
+        python -c "import ml_pipeline.train; print('ML Pipeline imports OK')"
+
+    - name: Build Backend Docker Image
+      run: docker build . -f Dockerfile.api -t smartinvest-api:latest
+
+    - name: Build Frontend Docker Image
+      run: docker build . -f Dockerfile.web -t smartinvest-web:latest
+
+    # Optional: Push to Docker Hub / GCR (Commented out for now)
+    # - name: Login to Docker Hub
+    #   uses: docker/login-action@v2
+    #   with:
+    #     username: ${{ secrets.DOCKERHUB_USERNAME }}
+    #     password: ${{ secrets.DOCKERHUB_TOKEN }}
+    # - name: Push images
+    #   run: |
+    #     docker tag smartinvest-api:latest myuser/smartinvest-api:latest
+    #     docker push myuser/smartinvest-api:latest

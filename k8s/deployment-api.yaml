@@ -1,0 +1,109 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smartinvest-backend
+  labels:
+    app: smartinvest
+    component: backend
+spec:
+  replicas: 2  # Initial replicas, HPA will manage this
+  selector:
+    matchLabels:
+      app: smartinvest-backend
+  template:
+    metadata:
+      labels:
+        app: smartinvest-backend
+    spec:
+      containers:
+      - name: backend
+        image: smartinvest-api:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+          name: http
+        
+        # Resource requests and limits for HPA
+        resources:
+          requests:
+            cpu: 250m      # 0.25 CPU cores
+            memory: 512Mi   # 512 MB
+          limits:
+            cpu: 1000m      # 1 CPU core max
+            memory: 2Gi     # 2 GB max
+        
+        # Environment variables
+        env:
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: smartinvest-secrets
+              key: openai-api-key
+        - name: MODEL_MAX_AGE_DAYS
+          valueFrom:
+            configMapKeyRef:
+              name: smartinvest-config
+              key: MODEL_MAX_AGE_DAYS
+        - name: MODEL_AUTO_TRAIN
+          valueFrom:
+            configMapKeyRef:
+              name: smartinvest-config
+              key: MODEL_AUTO_TRAIN
+        
+        # Volume mount for shared models
+        volumeMounts:
+        - name: ml-models
+          mountPath: /app/ml_pipeline/models
+        
+        # Readiness probe - pod ready to serve traffic
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        
+        # Liveness probe - restart if unhealthy
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        
+        # Startup probe - initial startup (ML model loading)
+        startupProbe:
+          httpGet:
+            path: /
+            port: 8000
+          initialDelaySeconds: 0
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 30  # 5 minutes max startup time
+      
+      volumes:
+      - name: ml-models
+        persistentVolumeClaim:
+          claimName: ml-models-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  labels:
+    app: smartinvest
+    component: backend
+spec:
+  type: ClusterIP  # Internal service only
+  selector:
+    app: smartinvest-backend
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+      name: http
