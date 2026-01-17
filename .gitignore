@@ -1,0 +1,175 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+.virtualenv/
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# OS Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Environment Variables & Secrets
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+secrets/
+.secrets/
+
+# ML/Data Science
+ml_pipeline/models/*.json
+ml_pipeline/models/*.pkl
+ml_pipeline/models/*.h5
+ml_pipeline/models/*.pt
+ml_pipeline/models/*.pth
+!ml_pipeline/models/.gitkeep
+models/
+*.model
+*.pkl
+*.joblib
+checkpoints/
+*.ckpt
+
+# MLflow
+mlruns/
+mlflow.db
+mlflow-*.db
+.mlflow/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Logs
+*.log
+logs/
+*.out
+*.err
+
+# Testing
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+
+# Docker
+*.dockerignore
+docker-compose.override.yml
+
+# Kubernetes
+*.kubeconfig
+secrets.yaml
+*/secrets.yaml
+
+# Data files (don't commit large datasets)
+data/
+*.csv
+*.tsv
+*.parquet
+*.h5
+*.hdf5
+!stress-test/payload.json
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+*.cache
+
+# Compiled files
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+!mlflow.db
+
+# Node modules (if using any JS tools)
+node_modules/
+package-lock.json
+yarn.lock
+
+# Archive files
+*.zip
+*.tar.gz
+*.rar
+
+# Keep these directories but ignore contents
+ml_pipeline/models/*
+!ml_pipeline/models/.gitkeep
+ml_pipeline/models_registry.json
+
+# macOS
+.AppleDouble
+.LSOverride
+
+# Windows
+$RECYCLE.BIN/
+
+# JetBrains
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Artifacts directory (from antigravity)
+.gemini/
